@@ -1,0 +1,26 @@
+{
+  "name": "arm-plugin",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "Asynchronous Reasoner-Memorizer (ARM) TypeScript plugin for long-horizon agent harnesses.",
+  "packageManager": "pnpm@10.19.0",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "setup": "npx --yes pnpm@10.19.0 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@10.19.0 build",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r build && pnpm -r typecheck",
+    "test": "pnpm -r build && pnpm -r test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "verify": "pnpm lint && pnpm build && pnpm -r typecheck && pnpm -r test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:"
+  },
+  "main": "./packages/cli/dist/bin.js",
+  "license": "MIT",
+  "repository": "github:JiaweiWang-AI/ARM-Plugin"
+}

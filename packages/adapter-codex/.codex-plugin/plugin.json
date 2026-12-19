@@ -1,0 +1,22 @@
+{
+  "name": "arm-memory",
+  "version": "0.1.2",
+  "description": "Asynchronous Reasoner-Memorizer background workspace memory for Codex.",
+  "author": {
+    "name": "Jiawei Wang and Mianjia Huang"
+  },
+  "repository": "https://github.com/JiaweiWang-AI/ARM-Plugin",
+  "license": "MIT",
+  "keywords": ["memory", "arm", "obsidian", "provenance", "long-horizon"],
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "ARM Background Memory",
+    "shortDescription": "Asynchronous Obsidian workspace memory",
+    "longDescription": "Maintains provenanced Obsidian markdown memory asynchronously in the background from native Codex rollouts and injects compact semantic deltas on each turn.",
+    "developerName": "Jiawei Wang and Mianjia Huang",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "websiteURL": "https://github.com/JiaweiWang-AI/ARM-Plugin",
+    "logo": "./assets/icon.svg"
+  }
+}

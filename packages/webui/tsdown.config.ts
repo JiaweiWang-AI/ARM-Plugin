@@ -1,0 +1,14 @@
+import { defineConfig } from "tsdown";
+
+export default defineConfig({
+  entry: ["./src/index.ts"],
+  format: ["esm"],
+  target: "node22",
+  clean: true,
+  dts: { resolver: "tsc" },
+  sourcemap: true,
+  outputOptions: { sourcemapExcludeSources: true },
+  fixedExtension: false,
+  unbundle: true,
+  deps: { neverBundle: [/^arm-/] },
+});

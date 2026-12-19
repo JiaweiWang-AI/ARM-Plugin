@@ -1,0 +1,49 @@
+{
+  "name": "arm-cli",
+  "version": "0.1.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "bin": {
+    "arm": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsdown",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "arm-webui": "workspace:*",
+    "arm-core": "workspace:*",
+    "arm-claude": "workspace:*",
+    "arm-codex": "workspace:*",
+    "arm-hermes": "workspace:*",
+    "zod": "catalog:",
+    "arm-dsh": "workspace:*",
+    "arm-openclaw": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JiaweiWang-AI/ARM-Plugin.git",
+    "directory": "packages/cli"
+  },
+  "private": true
+}
