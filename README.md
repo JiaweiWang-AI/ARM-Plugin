@@ -1,12 +1,24 @@
 # ARM for coding agents
 
-[Project page](https://jiaweiwang-ai.github.io/ARM/) · [Research code](https://github.com/JiaweiWang-AI/ARM) · [Paper citation](https://github.com/JiaweiWang-AI/ARM#citation) · [简体中文](README_CN.md)
+[**First install**](#first-install) · [**Quick start**](#quick-start) · [**Examples**](examples/README.md) · [**Python harness**](examples/README.md#python-harness) · [**Research code**](https://github.com/JiaweiWang-AI/ARM) · [**Project page**](https://jiaweiwang-ai.github.io/ARM/) · [**简体中文**](README_CN.md)
 
-ARM remembers project decisions across coding sessions. It reads the host’s conversation log, updates `.arm/memories.md` in the background and gives the agent changes on later turns. The [local dashboard](#inspect-memory) lets you trace a memory back to its source.
+ARM gives your coding agent a memory for project decisions. Tell it once that your team switched from `make test` to `uv run pytest`. In a new session, it can pick up the current command and trace the decision back to the conversation.
+
+Your agent keeps its own model, tools and control loop. ARM reads new transcript entries in the background and supplies committed changes on a later prompt.
 
 ## Quick start
 
-Use Git and Node.js with npm. We tested Node.js **24.24.0**. Run the following in a trusted project to connect **Codex CLI**. [Switching from an earlier install?](#switching-from-an-earlier-install)
+**Already built ARM?** Run one command from the project you want to connect.
+
+| Your harness | Connect this project |
+| --- | --- |
+| Codex CLI | `node "$HOME/ARM-Plugin" install codex --scope workspace` |
+| Claude Code | `node "$HOME/ARM-Plugin" install claude --scope workspace` |
+| Your own loop with compatible JSONL | [Call the existing CLI at two points](examples/README.md#python-harness) |
+
+### First install
+
+Use Git, Node.js **22.15+** and npm. We tested Node.js **24.24.0**. In a trusted project, run the following for **Codex CLI**. For **Claude Code**, replace `codex` on the last line with `claude`.
 
 ```bash
 git clone https://github.com/JiaweiWang-AI/ARM-Plugin.git "$HOME/ARM-Plugin" &&
@@ -14,53 +26,59 @@ npm --prefix "$HOME/ARM-Plugin" run setup &&
 node "$HOME/ARM-Plugin" install codex --scope workspace
 ```
 
-The first two lines build the CLI once with pinned pnpm and a frozen lockfile. Keep the checkout in place. The last line adds hooks to this project’s `.codex/hooks.json`. For another project, run just the last line there.
+The first two lines build the plugin once with pinned pnpm and a frozen lockfile. Keep the checkout in place. The final command writes project hooks to `.codex/hooks.json` or `.claude/settings.json`. Add `--dry-run` to preview it. Omitting `--scope workspace` installs user-wide hooks. [Upgrading an old install?](#switching-from-an-earlier-install)
 
-1. In the local dashboard, open **Settings**, choose a Memorizer model and provide its API key. If the dashboard did not open, run `node "$HOME/ARM-Plugin" ui --open`.
-2. In Codex, review the hooks with `/hooks`. Enable them only for a project you trust.
-3. Tell the agent “Use `uv run pytest` to run this project’s tests.” Once the decision appears in the vault, start a new session in the same project and ask “How do I run the tests?”
+1. In **Settings**, choose a Memorizer model and configure its API key. If the dashboard did not open, run `node "$HOME/ARM-Plugin" ui --open` in the project.
+2. Start or reopen your agent. Codex skips project hooks in untrusted directories. Review the project first, then use `/hooks` to inspect the commands. Approve only commands you trust.
+3. Say “Remember that this project runs tests with `uv run pytest`.” Wait until the fact appears in `.arm/memories.md`. Open a fresh session in the same project and ask “How do I run tests?”
 
-> The Memorizer can send conversation excerpts to the configured model provider and incur API charges. Check the provider and any existing `OPENAI_API_KEY` before enabling hooks. Keep `.arm/`, keys and machine-specific hook paths out of commits.
+> Before enabling ARM, check the provider and any existing `OPENAI_API_KEY`. Conversation excerpts can be sent to the configured model and incur charges. Keep credentials, `.arm/` and machine-specific hook paths out of commits.
 
-## Other hosts
+## Examples
 
-Use the same clone and setup commands. Replace the third line with **one** of the following.
-
-| Host | Command | Scope |
-| --- | --- | --- |
-| Claude Code | `node "$HOME/ARM-Plugin" install claude --scope workspace` | Current project, `.claude/settings.json` |
-| DSH NEXT | `node "$HOME/ARM-Plugin" install dsh --profile desktop` | Named profile. Replace `desktop` with your profile and reload it. |
-
-DSH NEXT needs `pnpm` on your PATH for packaging. Use pnpm 10.19.0 and Node.js 24.24.0 for multi-frame Zstandard logs. The OpenClaw and Hermes adapters are experimental.
-
-Append `--dry-run` to preview changes. For Codex or Claude Code, omit `--scope workspace` only if you want user-wide hooks.
+| Goal | Example |
+| --- | --- |
+| Check that a newer decision replaces an older one | [Two sessions and a separate project](examples/README.md#cross-session-check) |
+| See which host events ARM uses | [Codex and Claude Code hooks](examples/README.md#what-the-installed-hooks-do) |
+| Reuse a Python harness that writes JSONL | [Notify after saving a turn, pull before requesting a response](examples/README.md#python-harness) |
+| Compare your agent with and without ARM | [What to measure](examples/README.md#measuring-usefulness) |
 
 ## Inspect memory
 
-From the project directory, run each command separately. The UI stays open until you press Ctrl+C.
+From the connected project, use `status` to see activity and `verify` to check saved references. Open the dashboard to compare a fact with its source.
 
 ```bash
-node "$HOME/ARM-Plugin" ui --open
 node "$HOME/ARM-Plugin" status
 node "$HOME/ARM-Plugin" verify
+node "$HOME/ARM-Plugin" ui --open
 ```
 
-![ARM dashboard showing workspace activity and memory status](assets/images/webui-overview.png)
+![Local ARM dashboard showing project activity, memory and source links](assets/images/webui-overview.png)
 
-**Status** shows whether hooks have fired. **Verify** checks the structure and source links of saved memories. Open the vault to compare a claim with the conversation itself.
+The dashboard stays open until you press Ctrl+C. If updates are missing, see [troubleshooting](examples/README.md#troubleshooting).
+
+## Other hosts
+
+For DSH NEXT, run `node "$HOME/ARM-Plugin" install dsh --profile desktop` after building. Replace `desktop` with your profile and reload it. Packaging requires `pnpm` on PATH. Use pnpm 10.19.0 and Node.js 24.24.0 for multi-frame Zstandard logs. OpenClaw and Hermes adapters are experimental.
 
 ## Switching from an earlier install
 
-Close running ARM processes and use the previous CLI to remove its hooks or DSH bundle **at the original scope** before switching. For instance, `arm uninstall codex` removes the old user-level Codex hooks. Installing new project hooks leaves user-level hooks in place. Avoid enabling both at once.
+Close old ARM processes and use the previous CLI to remove its hooks or DSH bundle at the original scope. Project hooks can run alongside existing user-wide hooks and duplicate events.
 
-To remove this checkout’s integration, use the same target and scope you installed, for example `node "$HOME/ARM-Plugin" uninstall codex --scope workspace`. Remove hooks before moving the checkout. To update it in place, pull with `git -C "$HOME/ARM-Plugin" pull --ff-only`, rerun setup and reinstall the chosen integration.
+To disconnect this project, run the command for the installed host before moving the checkout.
+
+```bash
+node "$HOME/ARM-Plugin" uninstall codex --scope workspace
+```
+
+For Claude Code, replace `codex` with `claude`. To update in place, run `git -C "$HOME/ARM-Plugin" pull --ff-only`, repeat setup and reinstall your chosen hooks.
 
 ## Development
 
-The [CLI](packages/cli) connects the [core](packages/core), [dashboard](packages/webui) and five host adapters in a single pnpm workspace. All eight packages are private workspace modules built from this repository. No global ARM package is needed.
+The [CLI](packages/cli) connects the [memory core](packages/core), [dashboard](packages/webui) and five adapters. All eight packages are private workspace modules. Run `npx --yes pnpm@10.19.0 verify` in the checkout for lint, builds, type checks and tests. Hermes tests require Python 3. Live model tests are opt-in.
 
-Run `npx --yes pnpm@10.19.0 verify` in the checkout for lint, build, type checks and tests. Python 3 is needed for Hermes provider tests. Live model tests are opt-in.
+## Research and license
 
-## License and origin
+ARM-Plugin applies the [ARM paper](https://github.com/JiaweiWang-AI/ARM#citation) to coding agents. The [research implementation and benchmark runners](https://github.com/JiaweiWang-AI/ARM#evaluation) have their own storage and evaluation protocols. Performance in a coding harness needs separate measurement.
 
-[MIT](LICENSE). This distribution builds on [Mianjia Huang’s original implementation](https://github.com/WIndki/ARM-Framework-Plugin/tree/864e8dbeb10b21ced058a5b3e3fbe4512220e098), with a GitHub source installer, local workspace dependencies and updated tests.
+[MIT](LICENSE). Based on [Mianjia Huang’s original implementation](https://github.com/WIndki/ARM-Framework-Plugin/tree/864e8dbeb10b21ced058a5b3e3fbe4512220e098), with a GitHub source installer, local workspace dependencies and updated tests.
